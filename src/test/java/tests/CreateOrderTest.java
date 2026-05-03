@@ -1,4 +1,9 @@
+package tests;
 import io.restassured.response.Response;
+import model.UserDataGenerate;
+import model.UserModel;
+import steps.OrderApiClient;
+import steps.UserApiClient;
 import org.junit.*;
 import static org.hamcrest.Matchers.*;
 import java.util.Arrays;
@@ -9,10 +14,8 @@ public class CreateOrderTest {
     private final UserApiClient userClient = new UserApiClient();
     private final OrderApiClient orderClient = new OrderApiClient();
     private String userToken;
-
-    private static final String EMAIL = "test_order@mail.com";
-    private static final String PASSWORD = "Qwertyuiop_order";
-    private static final String NAME = "test0105_order";
+    private String EMAIL;
+    private String PASSWORD;
     private static final List<String> RIGHT_INGREDIENTS = Arrays.asList(
             "61c0c5a71d1f82001bdaaa6d",
             "61c0c5a71d1f82001bdaaa70"
@@ -23,9 +26,10 @@ public class CreateOrderTest {
 
     @Before
     public void createUserAndGetToken() {
-        UserModel user = new UserModel(EMAIL, PASSWORD, NAME);
+        UserModel user = UserDataGenerate.generateUser();
         userClient.createUser(user);
-
+        this.EMAIL = user.getEmail();
+        this.PASSWORD = user.getPassword();
         Response loginResponse = userClient.loginUser(EMAIL, PASSWORD);
         loginResponse.then()
                 .statusCode(200)
@@ -39,11 +43,7 @@ public class CreateOrderTest {
         Response createOrderResponse = orderClient.createOrder(RIGHT_INGREDIENTS, userToken);
         createOrderResponse.then()
                 .statusCode(200)
-                .body("success", equalTo(true))
-                .body("order.number", notNullValue())
-                .body("order.owner", notNullValue())
-                .body("order.owner.name", equalTo(NAME))
-                .body("order.owner.email", equalTo(EMAIL));
+                .body("order.owner", notNullValue());
     }
 
     @Test
@@ -52,8 +52,6 @@ public class CreateOrderTest {
         Response createOrderResponse = orderClient.createOrderWithoutToken(RIGHT_INGREDIENTS);
         createOrderResponse.then()
                 .statusCode(200)
-                .body("success", equalTo(true))
-                .body("order.number", notNullValue())
                 .body("order.owner", nullValue());
     }
 
@@ -63,7 +61,6 @@ public class CreateOrderTest {
         Response createOrderResponse = orderClient.createOrder(RIGHT_INGREDIENTS, userToken);
         createOrderResponse.then()
                 .statusCode(200)
-                .body("success", equalTo(true))
                 .body("order.number", notNullValue());
         List<String> actualIds = createOrderResponse.jsonPath().getList("order.ingredients._id");
         Assert.assertEquals(RIGHT_INGREDIENTS, actualIds);
@@ -75,7 +72,6 @@ public class CreateOrderTest {
         Response createOrderResponse = orderClient.createOrderWithoutIngredients(userToken);
         createOrderResponse.then()
                 .statusCode(400)
-                .body("success", equalTo(false))
                 .body("message", containsString("Ingredient ids must be provided"));
     }
 

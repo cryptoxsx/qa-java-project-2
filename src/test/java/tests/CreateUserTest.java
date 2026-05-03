@@ -1,22 +1,30 @@
+package tests;
+
 import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.Response;
+import model.UserDataGenerate;
+import model.UserModel;
+import steps.UserApiClient;
 import org.junit.*;
 import static org.hamcrest.Matchers.*;
 
 public class CreateUserTest {
     private final UserApiClient client = new UserApiClient();
     private String userToken;
-    private static final String EMAIL = "test_create_0105@mail.com";
-    private static final String PASSWORD = "Qwertyuiop_create";
-    private static final String NAME = "test0105_create";
+    private String EMAIL;
+    private String PASSWORD;
+    private String NAME;
 
     @Before
     public void createUserForLogin() {
-        UserModel user = new UserModel(EMAIL, PASSWORD, NAME);
+        UserModel user = UserDataGenerate.generateUser();
         Response createResponse = client.createUser(user);
         createResponse.then()
                 .statusCode(200)
                 .body("success", equalTo(true));
+        this.EMAIL = user.getEmail();
+        this.PASSWORD = user.getPassword();
+        this.NAME = user.getName();
     }
 
     @Test

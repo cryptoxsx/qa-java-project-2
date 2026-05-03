@@ -1,16 +1,12 @@
+package steps;
 import io.qameta.allure.Step;
-import io.restassured.RestAssured;
 import io.restassured.response.Response;
+import model.OrderModel;
 import java.util.List;
 import static io.restassured.RestAssured.given;
 
-public class OrderApiClient {
+public class OrderApiClient extends BaseConstants {
 
-    private static final String BASE_URI = "https://stellarburgers.education-services.ru";
-
-    static {
-        RestAssured.baseURI = BASE_URI;
-    }
 
     @Step("Вызов API POST api/orders создания заказа с токеном авторизации и ингридиентами")
     public Response createOrder(List<String> ingredients, String userToken) {
@@ -19,7 +15,7 @@ public class OrderApiClient {
                 .header("Authorization", userToken)
                 .header("Content-type", "application/json")
                 .body(order)
-                .post("/api/orders");
+                .post(BaseConstants.ORDER);
     }
 
     @Step("Вызов API POST api/orders создания заказа без токена авторизации с ингридиентами")
@@ -28,7 +24,7 @@ public class OrderApiClient {
         return given()
                 .header("Content-type", "application/json")
                 .body(order)
-                .post("/api/orders");
+                .post(BaseConstants.ORDER);
     }
 
     @Step("Вызов API POST api/orders создания заказа без ингридиентов с токеном авторизации")
@@ -38,6 +34,6 @@ public class OrderApiClient {
                 .header("Authorization", userToken)
                 .header("Content-type", "application/json")
                 .body(order)
-                .post("/api/orders");
+                .post(BaseConstants.ORDER);
     }
 }
